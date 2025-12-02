@@ -1,0 +1,49 @@
+{
+  "name": "tamslms",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "run-p dev:frontend dev:backend",
+    "dev:frontend": "vite",
+    "dev:backend": "cd backend && bun run dev",
+    "build": "run-p type-check \"build-only {@}\" build:backend --",
+    "preview": "run-p preview:frontend preview:backend",
+    "test:unit": "vitest",
+    "build-only": "vite build",
+    "build:backend": "cd backend && bun run build",
+    "preview:frontend": "vite preview",
+    "preview:backend": "cd backend && bun run start",
+    "type-check": "run-p type-check:*",
+    "type-check:frontend": "vue-tsc --build",
+    "type-check:backend": "cd backend && bun run typecheck",
+    "lint": "eslint . --fix --cache"
+  },
+  "dependencies": {
+    "@primeuix/themes": "^2.0.1",
+    "primevue": "^4.5.0"
+  },
+  "devDependencies": {
+    "@tsconfig/node24": "^24.0.3",
+    "@types/jsdom": "^27.0.0",
+    "@types/node": "^24.10.1",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "@vitest/eslint-plugin": "^1.5.0",
+    "@vue/eslint-config-typescript": "^14.6.0",
+    "@vue/test-utils": "^2.4.6",
+    "@vue/tsconfig": "^0.8.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-vue": "~10.5.1",
+    "jiti": "^2.6.1",
+    "jsdom": "^27.2.0",
+    "npm-run-all2": "^8.0.4",
+    "typescript": "~5.9.0",
+    "vite": "npm:rolldown-vite@latest",
+    "vite-plugin-vue-devtools": "^8.0.5",
+    "vitest": "^4.0.14",
+    "vue-tsc": "^3.1.5"
+  }
+}
