@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS - Login</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="fontawesome/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h3 class="text-center mb-4"><i class="fas fa-book-reader"></i> LMS Login</h3>
+        
+        <ul class="nav nav-tabs mb-3" id="loginTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="student-tab" data-bs-toggle="tab" data-bs-target="#student" type="button" role="tab">Student</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="librarian-tab" data-bs-toggle="tab" data-bs-target="#librarian" type="button" role="tab">Librarian</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="loginTabContent">
+            <!-- Student Login -->
+            <div class="tab-pane fade show active" id="student" role="tabpanel">
+                <form id="student-login-form">
+                    <div class="mb-3">
+                        <label class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="student-email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="student-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login as Student</button>
+                </form>
+            </div>
+
+            <!-- Librarian Login -->
+            <div class="tab-pane fade" id="librarian" role="tabpanel">
+                <form id="librarian-login-form">
+                    <div class="mb-3">
+                        <label class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="librarian-email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="librarian-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100">Login as Librarian</button>
+                </form>
+            </div>
+        </div>
+        <div id="error-message" class="alert alert-danger mt-3 d-none"></div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script>
+        // Check if already logged in
+        const role = localStorage.getItem('userRole');
+        const token = localStorage.getItem('accessToken');
+        if (role && token) {
+            window.location.href = role === 'student' ? 'student-dashboard.html' : 'librarian-dashboard.html';
+        }
+
+        async function handleLogin(event, role) {
+            event.preventDefault();
+            const emailId = role === 'student' ? 'student-email' : 'librarian-email';
+            const passId = role === 'student' ? 'student-password' : 'librarian-password';
+            
+            const email = document.getElementById(emailId).value;
+            const password = document.getElementById(passId).value;
+
+            const success = await ApiClient.login(role, email, password);
+            if (success) {
+                window.location.href = role === 'student' ? 'student-dashboard.html' : 'librarian-dashboard.html';
+            } else {
+                const err = document.getElementById('error-message');
+                err.textContent = 'Invalid credentials';
+                err.classList.remove('d-none');
+            }
+        }
+
+        document.getElementById('student-login-form').addEventListener('submit', (e) => handleLogin(e, 'student'));
+        document.getElementById('librarian-login-form').addEventListener('submit', (e) => handleLogin(e, 'librarian'));
+    </script>
+</body>
+</html>

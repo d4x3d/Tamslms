@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librarian Dashboard</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="fontawesome/css/all.min.css">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-user-tie"></i> Librarian Dashboard</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="books.html">Manage Books</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="ApiClient.logout()">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Profile Column -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Profile
+                    </div>
+                    <div class="card-body" id="profile-section">
+                        <p>Loading...</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="profile.html" class="btn btn-sm btn-outline-primary w-100">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Column -->
+            <div class="col-md-8">
+
+                <!-- Overdue Books -->
+                <div class="card mb-4 border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <i class="fas fa-exclamation-circle"></i> Overdue Books
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="overdue-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Student</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Students List -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <i class="fas fa-users"></i> Registered Students
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="students-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Librarians List -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="fas fa-user-shield"></i> Librarians
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="librarians-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script>
+        async function loadDashboard() {
+            try {
+                // Load Profile
+                const profile = await ApiClient.request('/user/profile');
+                const profileHtml = `
+                    <h5 class="card-title">${profile.name}</h5>
+                    <p class="card-text"><strong>Email:</strong> ${profile.email}</p>
+                    <p class="card-text"><small class="text-muted">Librarian ID: ${profile.id}</small></p>
+                `;
+                document.getElementById('profile-section').innerHTML = profileHtml;
+
+                // Load Overdue
+                const response = await ApiClient.request('/borrows/overdue');
+                const overdue = response.overdue || [];
+                const overdueTable = document.getElementById('overdue-table').querySelector('tbody');
+                overdueTable.innerHTML = '';
+                if (overdue.length === 0) {
+                    overdueTable.innerHTML = '<tr><td colspan="3" class="text-center">No overdue books</td></tr>';
+                } else {
+                    overdue.forEach(b => {
+                        const row = `
+                            <tr>
+                                <td>${b.book.title}</td>
+                                <td>${b.student.name} (${b.student.email})</td>
+                                <td>${new Date(b.dueDate).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                        overdueTable.innerHTML += row;
+                    });
+                }
+
+                // Load Students
+                const students = await ApiClient.request('/user/students');
+                const studentsTable = document.getElementById('students-table').querySelector('tbody');
+                studentsTable.innerHTML = '';
+                students.forEach(s => {
+                    studentsTable.innerHTML += `<tr><td>${s.name}</td><td>${s.email}</td></tr>`;
+                });
+
+                // Load Librarians
+                const librarians = await ApiClient.request('/user/librarians');
+                const librariansTable = document.getElementById('librarians-table').querySelector('tbody');
+                librariansTable.innerHTML = '';
+                librarians.forEach(l => {
+                    librariansTable.innerHTML += `<tr><td>${l.name}</td><td>${l.email}</td></tr>`;
+                });
+
+            } catch (error) {
+                console.error(error);
+                if (error.message.includes('Unauthorized') || localStorage.getItem('userRole') !== 'librarian') {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        window.onload = loadDashboard;
+    </script>
+</body>
+
+</html>

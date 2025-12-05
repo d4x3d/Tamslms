@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/client"
 }
 
 datasource db {
@@ -12,3 +12,78 @@ model HealthCheck {
   status    String   @default("ok")
   createdAt DateTime @default(now())
 }
+
+model Librarian {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+}
+
+model Student {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  password      String
+  name          String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+  borrows       Borrow[]
+  borrowHistory BorrowHistory[]
+}
+
+model RefreshToken {
+  id         Int      @id @default(autoincrement())
+  token      String   @unique
+  expiryDate DateTime
+  createdAt  DateTime @default(now())
+
+  librarianId Int?
+  librarian   Librarian? @relation(fields: [librarianId], references: [id])
+
+  studentId Int?
+  student   Student? @relation(fields: [studentId], references: [id])
+}
+
+model Book {
+  id              Int      @id @default(autoincrement())
+  title           String   @db.Text
+  imageUrl        String
+  rating          Float
+  categories      String   @db.Text
+  totalCopies     Int      @default(1)
+  availableCopies Int      @default(1)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  borrows         Borrow[]
+}
+
+model Borrow {
+  id         Int      @id @default(autoincrement())
+  studentId   Int
+  bookId      Int
+  borrowDate  DateTime @default(now())
+  dueDate     DateTime
+  returnDate  DateTime?
+  isReturned  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  student     Student  @relation(fields: [studentId], references: [id])
+  book        Book     @relation(fields: [bookId], references: [id])
+}
+
+model BorrowHistory {
+  id          Int      @id @default(autoincrement())
+  studentId   Int
+  bookId      Int
+  borrowDate  DateTime @default(now())
+  returnDate  DateTime
+  returnedOnTime Boolean @default(true)
+  createdAt   DateTime @default(now())
+  student     Student  @relation(fields: [studentId], references: [id])
+}
+
+

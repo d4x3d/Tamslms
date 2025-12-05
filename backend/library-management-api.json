@@ -1,0 +1,523 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-f6g7-8901-h2i3-j4k5l6m7n8o9",
+    "name": "Tamslms Library Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete library management system with books, borrowing, and student history tracking"
+  },
+  "item": [
+    {
+      "name": "Books Management",
+      "item": [
+        {
+          "name": "Get All Books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}",
+                "description": "Access token for authentication"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/books",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["books"]
+            },
+            "description": "Retrieve all books in the library with availability information"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Book by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/books/{{bookId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["books", "{{bookId}}"]
+            },
+            "description": "Get detailed information about a specific book"
+          },
+          "response": []
+        },
+        {
+          "name": "Create New Book (Librarian Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"To Kill a Mockingbird\",\n  \"imageUrl\": \"https://example.com/book-covers/mockingbird.jpg\",\n  \"rating\": 4.8,\n  \"categories\": \"Fiction, Classic, Literature\",\n  \"totalCopies\": 3\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/books",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["books"]
+            },
+            "description": "Add a new book to the library (Librarian only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Book (Librarian Only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"To Kill a Mockingbird (50th Anniversary Edition)\",\n  \"totalCopies\": 5,\n  \"rating\": 4.9\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/books/{{bookId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["books", "{{bookId}}"]
+            },
+            "description": "Update book information (Librarian only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Book (Librarian Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/books/{{bookId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["books", "{{bookId}}"]
+            },
+            "description": "Remove a book from the library (Librarian only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Borrowing System",
+      "item": [
+        {
+          "name": "Borrow Book (Student Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": {{bookId}},\n  \"dueDays\": 7\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/borrows/borrow",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "borrow"]
+            },
+            "description": "Borrow a book with custom due period (Student only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Return Book (Student Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentAccessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"borrowId\": {{borrowId}}\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/borrows/return",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "return"]
+            },
+            "description": "Return a borrowed book (Student only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current Borrows (Student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/current",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "current"]
+            },
+            "description": "View your currently borrowed books"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current Borrows (Librarian - All Students)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/current",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "current"]
+            },
+            "description": "View all current borrows across all students (Librarian only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current Borrows (Librarian - Filter by Student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/current?studentId={{studentId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "current"],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}",
+                  "description": "Filter by specific student ID"
+                }
+              ]
+            },
+            "description": "View current borrows for a specific student (Librarian only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "History & Reports",
+      "item": [
+        {
+          "name": "Get Borrow History (Student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{studentAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/history",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "history"]
+            },
+            "description": "View your complete borrowing history"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Borrow History (Librarian - All Students)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/history",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "history"]
+            },
+            "description": "View complete borrowing history for all students (Librarian only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Borrow History (Librarian - Filter by Student)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/history?studentId={{studentId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "history"],
+              "query": [
+                {
+                  "key": "studentId",
+                  "value": "{{studentId}}",
+                  "description": "Filter by specific student ID"
+                }
+              ]
+            },
+            "description": "View borrowing history for a specific student (Librarian only)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Overdue Books (Librarian Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{librarianAccessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:3000/borrows/overdue",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["borrows", "overdue"]
+            },
+            "description": "View all overdue books across all students (Librarian only)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication Setup",
+      "item": [
+        {
+          "name": "Register Librarian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"librarian@tamslms.com\",\n  \"password\": \"LibrarianPass!2025\",\n  \"name\": \"Library Administrator\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/auth/librarian/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["auth", "librarian", "register"]
+            },
+            "description": "Register a new librarian account"
+          },
+          "response": []
+        },
+        {
+          "name": "Login Librarian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"librarian@tamslms.com\",\n  \"password\": \"LibrarianPass!2025\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/auth/librarian/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["auth", "librarian", "login"]
+            },
+            "description": "Login as librarian to get access token"
+          },
+          "response": []
+        },
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@tamslms.com\",\n  \"password\": \"StudentPass!2025\",\n  \"name\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/auth/student/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["auth", "student", "register"]
+            },
+            "description": "Register a new student account"
+          },
+          "response": []
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@tamslms.com\",\n  \"password\": \"StudentPass!2025\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/auth/student/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["auth", "student", "login"]
+            },
+            "description": "Login as student to get access token"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Current user's access token"
+    },
+    {
+      "key": "librarianAccessToken",
+      "value": "",
+      "description": "Librarian's access token for admin operations"
+    },
+    {
+      "key": "studentAccessToken",
+      "value": "",
+      "description": "Student's access token for borrowing operations"
+    },
+    {
+      "key": "bookId",
+      "value": "1",
+      "description": "ID of the book to operate on"
+    },
+    {
+      "key": "borrowId",
+      "value": "1",
+      "description": "ID of the borrow record"
+    },
+    {
+      "key": "studentId",
+      "value": "1",
+      "description": "ID of the student for filtering"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-set variables if not already set",
+          "if (!pm.variables.get('bookId')) {",
+          "    pm.variables.set('bookId', '1');",
+          "}",
+          "if (!pm.variables.get('borrowId')) {",
+          "    pm.variables.set('borrowId', '1');",
+          "}",
+          "if (!pm.variables.get('studentId')) {",
+          "    pm.variables.set('studentId', '1');",
+          "}"
+        ]
+      }
+    }
+  ]
+}

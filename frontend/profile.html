@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="fontawesome/css/all.min.css">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-secondary" id="main-nav">
+        <!-- JS will set navbar color/brand based on role -->
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-user-edit"></i> Edit Profile</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="#" id="dashboard-link">Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="profile-form">
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text" class="form-control" id="name" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">New Password (leave blank to keep current)</label>
+                                <input type="password" class="form-control" id="password">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script>
+        const role = localStorage.getItem('userRole');
+        const dashLink = document.getElementById('dashboard-link');
+        const nav = document.getElementById('main-nav');
+
+        if (role === 'librarian') {
+            dashLink.href = 'librarian-dashboard.html';
+            nav.classList.replace('bg-secondary', 'bg-dark');
+        } else {
+            dashLink.href = 'student-dashboard.html';
+            nav.classList.replace('bg-secondary', 'bg-primary');
+        }
+
+        async function loadProfile() {
+            try {
+                const profile = await ApiClient.request('/user/profile');
+                document.getElementById('name').value = profile.name;
+                document.getElementById('email').value = profile.email;
+            } catch (error) {
+                console.error(error);
+                if (error.message.includes('Unauthorized')) {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value
+            };
+            const password = document.getElementById('password').value;
+            if (password) {
+                data.password = password;
+            }
+
+            try {
+                await ApiClient.request('/user/profile', 'PUT', data);
+                alert('Profile updated successfully');
+            } catch (err) {
+                alert('Error updating profile: ' + err.message);
+            }
+        });
+
+        window.onload = loadProfile;
+    </script>
+</body>
+
+</html>

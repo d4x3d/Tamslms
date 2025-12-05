@@ -4,8 +4,12 @@
   "type": "module",
   "private": true,
   "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
     "@types/bun": "latest",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^24.10.1",
     "prisma": "^7.0.1"
   },
@@ -15,6 +19,9 @@
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.0.1",
     "@prisma/client": "^7.0.1",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.2",
@@ -22,8 +29,8 @@
   },
   "scripts": {
     "dev": "bun --watch src/index.ts",
-    "build": "tsc && node --es-module-specifier-resolution=node ./node_modules/.bin/prisma generate",
-    "start": "node dist/src/index.js",
+    "build": "tsc",
+    "start": "bun dist/src/index.js",
     "typecheck": "tsc --noEmit"
   }
 }

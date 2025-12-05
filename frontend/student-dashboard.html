@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="fontawesome/css/all.min.css">
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-user-graduate"></i> Student Dashboard</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="books.html">Browse Books</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="ApiClient.logout()">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Profile Column -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        Profile
+                    </div>
+                    <div class="card-body" id="profile-section">
+                        <p>Loading...</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="profile.html" class="btn btn-sm btn-outline-primary w-100">Edit Profile</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Borrows Column -->
+            <div class="col-md-8">
+                <!-- Current Borrows -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <i class="fas fa-book-open"></i> Currently Borrowed
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="current-borrows-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrowed Date</th>
+                                        <th>Due Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <i class="fas fa-history"></i> Borrow History
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table" id="history-borrows-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrowed</th>
+                                        <th>Returned</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/api-client.js"></script>
+    <script>
+        async function loadDashboard() {
+            try {
+                // Load Profile
+                const profile = await ApiClient.request('/user/profile');
+                const profileHtml = `
+                    <h5 class="card-title">${profile.name}</h5>
+                    <p class="card-text"><strong>Email:</strong> ${profile.email}</p>
+                    <p class="card-text"><small class="text-muted">Student ID: ${profile.id}</small></p>
+                `;
+                document.getElementById('profile-section').innerHTML = profileHtml;
+
+                // Load Current Borrows
+                const borrowsResponse = await ApiClient.request('/borrows/current');
+                const currentBorrows = borrowsResponse.borrows || [];
+                const currentTable = document.getElementById('current-borrows-table').querySelector('tbody');
+                currentTable.innerHTML = '';
+                if (currentBorrows.length === 0) {
+                    currentTable.innerHTML = '<tr><td colspan="4" class="text-center">No active borrows</td></tr>';
+                } else {
+                    currentBorrows.forEach(b => {
+                        const row = `
+                            <tr>
+                                <td>${b.book.title}</td>
+                                <td>${new Date(b.borrowDate).toLocaleDateString()}</td>
+                                <td>${new Date(b.dueDate).toLocaleDateString()}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-warning" onclick="returnBook('${b.id}')">Return</button>
+                                </td>
+                            </tr>
+                        `;
+                        currentTable.innerHTML += row;
+                    });
+                }
+
+                // Load History
+                const historyResponse = await ApiClient.request('/borrows/history');
+                const history = historyResponse.history || [];
+                const historyTable = document.getElementById('history-borrows-table').querySelector('tbody');
+                historyTable.innerHTML = '';
+                if (history.length === 0) {
+                    historyTable.innerHTML = '<tr><td colspan="3" class="text-center">No history</td></tr>';
+                } else {
+                    history.forEach(b => {
+                        const row = `
+                            <tr>
+                                <td>${b.book.title}</td>
+                                <td>${new Date(b.borrowDate).toLocaleDateString()}</td>
+                                <td>${b.returnDate ? new Date(b.returnDate).toLocaleDateString() : '-'}</td>
+                            </tr>
+                        `;
+                        historyTable.innerHTML += row;
+                    });
+                }
+
+            } catch (error) {
+                console.error(error);
+                if (error.message.includes('Unauthorized') || localStorage.getItem('userRole') !== 'student') {
+                    window.location.href = 'index.html';
+                }
+            }
+        }
+
+        async function returnBook(borrowId) {
+            if (confirm('Return this book?')) {
+                try {
+                    await ApiClient.request('/borrows/return', 'POST', { borrowId });
+                    alert('Book returned successfully');
+                    loadDashboard();
+                } catch (e) {
+                    alert('Error: ' + e.message);
+                }
+            }
+        }
+
+        window.onload = loadDashboard;
+    </script>
+</body>
+
+</html>
